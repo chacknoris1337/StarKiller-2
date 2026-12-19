@@ -1046,3 +1046,14 @@
     .ps-state{font-size:8px}
     .ps-bottom .btn-sm{font-size:12px;padding:6px 10px}
   }
+
+/* --- сетевой матч (глобальный поиск) --- */
+.net-btn{margin-top:10px;background:linear-gradient(180deg,#a5f3fc 0%,#06b6d4 55%,#0369a1 100%);box-shadow:0 6px 0 #054a6e,0 10px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6);color:#082f49}
+.net-btn:hover{filter:brightness(1.07)}
+#netOverlay{z-index:50;pointer-events:auto}
+.net-box{text-align:center;min-width:280px}
+.net-spinner{width:52px;height:52px;margin:14px auto;border:6px solid rgba(255,255,255,.22);border-top-color:#ffd23f;border-radius:50%;animation:netspin .9s linear infinite}
+@keyframes netspin{to{transform:rotate(360deg)}}
+#netStatus{font-size:18px;min-height:26px;margin:6px 0 2px}
+.net-ping{min-height:18px;opacity:.75;font-size:14px;margin:0 0 12px}
+.net-cancel{background:linear-gradient(180deg,#ffb3ab 0%,#ff5f4d 55%,#c81e1e 100%);box-shadow:0 6px 0 #7f1d1d,0 10px 18px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45)}

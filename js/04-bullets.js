@@ -29,7 +29,8 @@ class Bullet {
     this.returning = false;
     this.shape = opts.form || (owner && owner.look) || 'otto';  // вид снаряда
     this.spin = Math.random() * TAU;
-    this.hook = !!opts.hook;            // крюк ЕЛЕНЫ — подтягивает хозяйку
+    this.hook = !!opts.hook;
+    this.noDamage = !!opts.visualOnly; // визуальная пуля сетевого соперника: урон идёт пакетом hit            // крюк ЕЛЕНЫ — подтягивает хозяйку
 
     // автонаводка (синее перекати-поле ОТТО)
     this.homing = opts.homing || 0;
@@ -68,8 +69,8 @@ class Bullet {
     this.dead = true;
     const o = this.owner;
     if (!o) return;
-    if (o.pullTo) o.pullTo(this.x, this.y);
-    else if (o.teleportTo) o.teleportTo(this.x, this.y);
+    if (!this.noDamage && o.pullTo) o.pullTo(this.x, this.y);
+    else if (!this.noDamage && o.teleportTo) o.teleportTo(this.x, this.y);
     this.game.spawnParticle({ x: this.x, y: this.y, life: 0.35, size: 26, color: '#ffd23f', kind: 'ring', line: 7 });
   }
 
@@ -92,8 +93,10 @@ class Bullet {
         if (!this.hitList) this.hitList = [];
         if (this.hitList.indexOf(e) >= 0) continue;
         this.hitList.push(e);
-        e.takeDamage(this.dmg, this.x, this.y, { superShot: this.superShot, knock: this.knock, angle: a, src: o });
-        if (o.onDealDamage) o.onDealDamage(this);
+        if (!this.noDamage) {
+          e.takeDamage(this.dmg, this.x, this.y, { superShot: this.superShot, knock: this.knock, angle: a, src: o });
+          if (o.onDealDamage) o.onDealDamage(this);
+        }
         this.game.bulletImpactEntity(this);
       }
     }
@@ -101,6 +104,10 @@ class Bullet {
 
   explode() {
     if (!this.explodeRadius) return;
+    if (this.noDamage) { // визуальный взрыв без урона
+      this.game.spawnParticle({ x: this.x, y: this.y, life: 0.4, size: this.explodeRadius * 0.5, color: '#fff3c4', kind: 'ring', line: 7 });
+      return;
+    }
     this.game.explosion(this.x, this.y, this.explodeRadius,
       this.dmg * this.explodeDmg, this.team, this.owner, this.knock);
   }
@@ -167,6 +174,7 @@ class Bullet {
     this.auraTick -= dt;
     if (this.auraTick > 0) return;
     this.auraTick = this.auraInterval;
+    if (this.noDamage) return; // визуальная аура урона не наносит
     for (let i = 0; i < game.brawlers.length; i++) {
       const e = game.brawlers[i];
       if (!e.alive || e.team === this.team) continue;
@@ -235,8 +243,10 @@ class Bullet {
             if (!this.hitList) this.hitList = [];
             if (this.hitList.indexOf(e) >= 0) continue;
             this.hitList.push(e);
-            e.takeDamage(this.dmg, this.x, this.y, { superShot: this.superShot, knock: this.knock, angle: this.angle, src: this.owner });
-            if (this.owner && this.owner.onDealDamage) this.owner.onDealDamage(this);
+            if (!this.noDamage) {
+              e.takeDamage(this.dmg, this.x, this.y, { superShot: this.superShot, knock: this.knock, angle: this.angle, src: this.owner });
+              if (this.owner && this.owner.onDealDamage) this.owner.onDealDamage(this);
+            }
             this.game.bulletImpactEntity(this);
             continue;
           }
@@ -251,13 +261,15 @@ class Bullet {
   }
 
   hitEntity(e) {
-    e.takeDamage(this.dmg, this.x, this.y, {
-      superShot: this.superShot,
-      knock: this.knock,
-      angle: this.angle,
-      src: this.owner
-    });
-    if (this.owner && this.owner.onDealDamage) this.owner.onDealDamage(this);
+    if (!this.noDamage) {
+      e.takeDamage(this.dmg, this.x, this.y, {
+        superShot: this.superShot,
+        knock: this.knock,
+        angle: this.angle,
+        src: this.owner
+      });
+      if (this.owner && this.owner.onDealDamage) this.owner.onDealDamage(this);
+    }
     this.game.bulletImpactEntity(this);
     if (this.explodeRadius) this.explode();
   }

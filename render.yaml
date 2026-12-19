@@ -1,0 +1,17 @@
+# Blueprint для Render: один Web Service раздаёт игру (статика из корня репозитория)
+# и держит WebSocket матчмейкинга. Создаётся автоматически при подключении репозитория
+# в Render (New → Blueprint) либо повторяет ручную настройку веб-сервиса.
+services:
+  - type: web
+    name: starkiller-2
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # сколько игроков в комнате матча (1×1 по умолчанию; сервер и клиент обобщены по слотам)
+      - key: NET_ROOM_SIZE
+        value: "2"

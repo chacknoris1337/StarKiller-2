@@ -40,6 +40,7 @@ class Game {
     this.matchTime = 0;
     this.overTimer = 0;
     this.pendingEnd = null;
+    this.netMatch = false;
     this.flashT = 0;
     this.superBtn = { x: 0, y: 0, r: 54 };
     this.gadgetBtn = { x: 0, y: 0, r: 40 };
@@ -528,7 +529,10 @@ class Game {
     }
 
     document.getElementById('playBtn').addEventListener('click', () => this.startGame());
-    document.getElementById('againBtn').addEventListener('click', () => this.startGame());
+    document.getElementById('againBtn').addEventListener('click', () => {
+      if (this.netMatch) Net.searchAgain(); // после сетевого матча «ЕЩЁ РАЗ» — снова в поиск
+      else this.startGame();
+    });
     const menuBtn = document.getElementById('menuBtn');
     if (menuBtn) menuBtn.addEventListener('click', () => this.toMenu());
   }
@@ -700,6 +704,7 @@ class Game {
     this.matchTime = 0;
     this.overTimer = 0;
     this.pendingEnd = null;
+    this.netMatch = false;
     this.flashT = 0;
     this.input.fire = false;
     this.input.superQueued = false;
@@ -771,6 +776,7 @@ class Game {
   }
 
   toMenu() {
+    if (this.netMatch && typeof Net !== 'undefined') Net.leaveMatch();
     this.state = 'menu';
     document.getElementById('over').classList.add('hidden');
     document.getElementById('hud').classList.add('hidden');
@@ -796,6 +802,43 @@ class Game {
     document.getElementById('menu').classList.add('hidden');
     document.getElementById('over').classList.add('hidden');
     document.getElementById('hud').classList.remove('hidden');
+    this.updateHUD(true);
+  }
+
+  /* --- сетевой матч: игрок + прокси соперников вместо ботов (см. js/12-net.js) --- */
+  startNetMatch(info) {
+    this.closePanel();
+    this.closePass();
+    const mapDef = MAPS.find((m) => m.id === info.mapId) || MAPS[0];
+    this.reset(mapDef); // создаёт игрока и карту (боты из reset заменим прокси ниже)
+    this.bots = [];
+    this.brawlers = [this.player];
+    const spots = this.map.freeSpots(this.player, 620);
+    let spot = spots.length ? spots[0] : { x: 200, y: 200 };
+    for (let i = 0; i < spots.length; i++) {
+      if (dist(spots[i].x, spots[i].y, this.player.x, this.player.y) >
+          dist(spot.x, spot.y, this.player.x, this.player.y)) spot = spots[i];
+    }
+    for (let i = 0; i < info.players.length; i++) {
+      const pi = info.players[i];
+      if (pi.slot === info.slot) continue;
+      const def = CHARACTERS.find((c) => c.look === pi.look) || CHARACTERS[0];
+      const proxy = new RemoteBrawler(this, spot.x, spot.y, def, pi.slot, pi.name || 'Игрок');
+      this.bots.push(proxy);
+      this.brawlers.push(proxy);
+    }
+    this.totalBots = this.bots.length;
+    this.netMatch = true;
+    this.state = 'playing';
+    this.calibDone = false;
+    this.calibFrames = 0;
+    this.calibSum = 0;
+    this.graceT = 900;
+    this.qStrikes = 0;
+    document.getElementById('menu').classList.add('hidden');
+    document.getElementById('over').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    if (this.toast) this.toast('СЕТЕВОЙ МАТЧ: ' + this.map.def.name);
     this.updateHUD(true);
   }
 
@@ -1211,6 +1254,7 @@ class Game {
       this.matchTime += dt;
       this.player.update(dt);
       for (let i = 0; i < this.bots.length; i++) this.bots[i].update(dt);
+      if (this.netMatch) Net.tick(dt); // снимки состояния сопернику ~20/сек
 
       for (let i = 0; i < this.bullets.length; i++) this.bullets[i].update(dt);
       if (this.bullets.length && this.bullets.some((b) => b.dead)) {
