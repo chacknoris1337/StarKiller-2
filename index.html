@@ -2732,17 +2732,17 @@ class Bullet {
    twoHand — двуручный хват оружия (опорная рука доводится к стволу)
    ============================================================ */
 const ANIM_STYLE = {
-  mike:   { freq: 0.95, legAmp: 0.8,  bobAmp: 0.8,  sway: 0.03, yawSway: 0.04, armSwing: 0.2,  hunch: 0.05,  breathe: 1.1, headBob: 0.03, recoil: 0.5,  twoHand: true, spawn: 'shotgun' },
-  otto:   { freq: 1.28, legAmp: 0.55, bobAmp: 0.45, sway: 0.05, yawSway: 0.08, armSwing: 0.85, hunch: 0.12,  breathe: 0.8, headBob: 0.10, recoil: 0.4,  spawn: 'tumble' },
-  anon:   { freq: 1.05, legAmp: 0.6,  bobAmp: 0.35, sway: 0.02, yawSway: 0.03, armSwing: 0.25, hunch: 0.2,   breathe: 0.6, headBob: 0.02, recoil: 0.35, spawn: 'lob' },
-  zeus:   { freq: 0.9,  legAmp: 0.85, bobAmp: 0.8,  sway: 0.04, yawSway: 0.05, armSwing: 0.6,  hunch: 0.02,  breathe: 1.2, headBob: 0.02, recoil: 0.5,  spawn: 'quake' },
-  mikrt:  { freq: 1.22, legAmp: 0.55, bobAmp: 0.65, sway: 0.10, yawSway: 0.12, armSwing: 0.45, hunch: 0.15,  breathe: 1.3, headBob: 0.06, recoil: 0.4,  spawn: 'melee' },
-  elena:  { freq: 1.1,  legAmp: 0.7,  bobAmp: 0.6,  sway: 0.02, yawSway: 0.04, armSwing: 0.55, hunch: 0.04,  breathe: 0.9, headBob: 0.04, recoil: 0.35, spawn: 'shot' },
-  robot:  { freq: 1.0,  legAmp: 0.65, bobAmp: 0.25, sway: 0.0,  yawSway: 0.0,  armSwing: 0.15, hunch: 0.0,   breathe: 0.25, headBob: 0.0, recoil: 0.3,  twoHand: true, robot: true, spawn: 'laser' },
-  veter:  { freq: 1.16, legAmp: 0.6,  bobAmp: 1.0,  sway: 0.03, yawSway: 0.04, armSwing: 0.35, hunch: -0.02, breathe: 1.0, headBob: 0.05, recoil: 0.3,  spawn: 'tornado' },
-  airman: { freq: 1.05, legAmp: 0.45, bobAmp: 0.35, sway: 0.015, yawSway: 0.03, armSwing: 0.3, hunch: 0.14,  breathe: 0.7, headBob: 0.03, recoil: 0.3,  spawn: 'vortex' }
+  mike:   { freq: 0.95, legAmp: 0.85,  bobAmp: 0.9,  sway: 0.05, yawSway: 0.06, armSwing: 0.5,  hunch: 0.05,  breathe: 1.1, headBob: 0.05, recoil: 0.5,  twoHand: true, spawn: 'shotgun' },
+  otto:   { freq: 1.28, legAmp: 0.65, bobAmp: 0.6, sway: 0.07, yawSway: 0.10, armSwing: 0.85, hunch: 0.12,  breathe: 0.8, headBob: 0.12, recoil: 0.4,  spawn: 'tumble' },
+  anon:   { freq: 1.05, legAmp: 0.7,  bobAmp: 0.55, sway: 0.035, yawSway: 0.05, armSwing: 0.55, hunch: 0.2,   breathe: 0.6, headBob: 0.04, recoil: 0.35, spawn: 'lob' },
+  zeus:   { freq: 0.9,  legAmp: 0.9, bobAmp: 0.9,  sway: 0.06, yawSway: 0.07, armSwing: 0.7,  hunch: 0.02,  breathe: 1.2, headBob: 0.03, recoil: 0.5,  spawn: 'quake' },
+  mikrt:  { freq: 1.22, legAmp: 0.7, bobAmp: 0.8, sway: 0.10, yawSway: 0.12, armSwing: 0.6, hunch: 0.15,  breathe: 1.3, headBob: 0.08, recoil: 0.4,  spawn: 'melee' },
+  elena:  { freq: 1.1,  legAmp: 0.8,  bobAmp: 0.75,  sway: 0.04, yawSway: 0.06, armSwing: 0.65, hunch: 0.04,  breathe: 0.9, headBob: 0.05, recoil: 0.35, spawn: 'shot' },
+  robot:  { freq: 1.0,  legAmp: 0.75, bobAmp: 0.45, sway: 0.0,  yawSway: 0.0,  armSwing: 0.4, hunch: 0.0,   breathe: 0.4, headBob: 0.02, recoil: 0.3,  twoHand: true, robot: true, spawn: 'laser' },
+  veter:  { freq: 1.16, legAmp: 0.7,  bobAmp: 1.1,  sway: 0.05, yawSway: 0.06, armSwing: 0.6, hunch: -0.02, breathe: 1.0, headBob: 0.07, recoil: 0.3,  spawn: 'tornado' },
+  airman: { freq: 1.05, legAmp: 0.6, bobAmp: 0.5, sway: 0.03, yawSway: 0.05, armSwing: 0.55, hunch: 0.14,  breathe: 0.7, headBob: 0.05, recoil: 0.3,  spawn: 'vortex' }
 };
-const ANIM_DEFAULT = { freq: 1, legAmp: 0.7, bobAmp: 0.7, sway: 0.04, yawSway: 0.05, armSwing: 0.5, hunch: 0.08, breathe: 1, headBob: 0.04, recoil: 0.4, spawn: 'shot' };
+const ANIM_DEFAULT = { freq: 1, legAmp: 0.75, bobAmp: 0.8, sway: 0.04, yawSway: 0.05, armSwing: 0.6, hunch: 0.08, breathe: 1, headBob: 0.04, recoil: 0.4, spawn: 'shot' };
 function animStyleOf(look) { return ANIM_STYLE[look] || ANIM_DEFAULT; }
 
 class Brawler {
@@ -3134,7 +3134,7 @@ class Brawler {
     if (stA.robot) phA = Math.round(phA / (Math.PI / 4)) * (Math.PI / 4); // робот шагает рывками
     const wAmpPrev = (this.walkAmp === undefined) ? (this.moving ? 1 : 0) : this.walkAmp;
     const bob = this.moving
-      ? Math.abs(Math.sin(phA)) * 5.2 * stA.bobAmp * wAmpPrev + (1 - wAmpPrev) * Math.sin(time * 2.6 + this.bobOffset) * 1.6
+      ? Math.abs(Math.sin(phA)) * 6.2 * stA.bobAmp * wAmpPrev + (1 - wAmpPrev) * Math.sin(time * 2.6 + this.bobOffset) * 1.6
       : Math.sin(time * 2.6 + this.bobOffset) * 1.6 * (0.6 + 0.4 * stA.breathe);
     const lean = this.moving
       ? Math.sin(phA) * stA.sway * wAmpPrev
@@ -3284,10 +3284,10 @@ class Brawler {
     let gripRollL = 0, gripRollR = 0, gripPitchL = null, gripPitchR = null;
     if (stA.twoHand && this.alive) {
       const pump = (this.atkKind === 'shotgun' && atkOn) ? Math.sin(Math.PI * clamp((ak - 0.3) / 0.55, 0, 1)) : 0;
-      gripPitchL = -0.62 - 0.22 * pump + atkArmL * 0.4 + this.reloadAmp * 0.5;
-      gripRollL = 1.02;
-      gripRollR = -0.3;
-      gripPitchR = -0.38 + atkArmR + breathe + this.reloadAmp * 0.55 + air * 0.2;
+      gripPitchL = -0.62 - 0.22 * pump + atkArmL * 0.4 + this.reloadAmp * 0.5 + swBase * this.walkAmp * 0.22;
+      gripRollL = 1.02 + Math.sin(phA) * this.walkAmp * 0.09;
+      gripRollR = -0.3 - Math.sin(phA) * this.walkAmp * 0.08;
+      gripPitchR = -0.38 + atkArmR + breathe + this.reloadAmp * 0.55 + air * 0.2 + swBase * this.walkAmp * 0.18;
     } else if (this.atkKind === 'stream' && fire > 0.05) {
       gripRollL = 0.45; gripRollR = -0.18;
     }
@@ -3302,13 +3302,13 @@ class Brawler {
       head: { yaw: hy, pitch: breathe * 0.5 + swBase * this.walkAmp * (stA.headBob || 0) + atkHead, pivot: model.head }
     };
     if (model.legL) {
-      grp.legL = { pitch: -sw * 0.8 - air * 0.62, pivot: model.legL };
-      grp.legR = { pitch: sw * 0.8 - air * 0.62, pivot: model.legR };
+      grp.legL = { pitch: -sw * 1.0 - air * 0.62, pivot: model.legL };
+      grp.legR = { pitch: sw * 1.0 - air * 0.62, pivot: model.legR };
     }
     if (model.armL) {
       grp.armL = {
         yaw: hy * 0.55 + atkYawL,
-        pitch: (gripPitchL !== null) ? gripPitchL : (-sw * 0.55 * stA.armSwing + air * 0.35 + atkArmL),
+        pitch: (gripPitchL !== null) ? gripPitchL : (-sw * 0.85 * stA.armSwing + air * 0.35 + atkArmL + breathe * 1.1),
         roll: gripRollL, pivot: model.armL
       };
     }
@@ -3316,7 +3316,7 @@ class Brawler {
       // правая рука держит оружие: отдача короткая, без патронов рука опускается
       grp.armR = {
         yaw: hy + atkYawR,
-        pitch: (gripPitchR !== null) ? gripPitchR : (sw * 0.4 * stA.armSwing + air * 0.3 - fire * 0.45 * stA.recoil + atkArmR + breathe + this.reloadAmp * 0.55),
+        pitch: (gripPitchR !== null) ? gripPitchR : (sw * 0.55 * stA.armSwing + air * 0.3 - fire * 0.45 * stA.recoil + atkArmR + breathe + this.reloadAmp * 0.55),
         roll: gripRollR, pivot: model.armR
       };
     }
