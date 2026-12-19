@@ -208,6 +208,7 @@
         </div>
       </div>
       <button id="playBtn" class="play-btn">ИГРАТЬ</button>
+      <button id="netPlayBtn" class="play-btn net-btn">ГЛОБАЛЬНЫЙ МАТЧ</button>
     </div>
   </div>
 </div>
@@ -258,6 +259,16 @@
   </div>
 </div>
 
+<div id="netOverlay" class="screen hidden">
+  <div class="box net-box">
+    <h2 id="netTitle">ПОИСК МАТЧА</h2>
+    <div class="net-spinner"></div>
+    <p id="netStatus">Подключение…</p>
+    <p id="netPing" class="net-ping"></p>
+    <button id="netCancelBtn" class="btn net-cancel">ОТМЕНА</button>
+  </div>
+</div>
+
 <!-- Игра разбита на файлы js/: подключаются по порядку, общий scope (бывший IIFE) -->
 <script src="js/01-utils.js"></script>
 <script src="js/02-map.js"></script>
@@ -270,5 +281,6 @@
 <script src="js/09-game.js"></script>
 <script src="js/10-progress.js"></script>
 <script src="js/11-main.js"></script>
+<script src="js/12-net.js"></script>
 </body>
 </html>

@@ -1,0 +1,16 @@
+{
+  "name": "starkiller-2-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Matchmaking + relay server for StarKiller-2. Also serves the game statically (single service for Render).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ws": "^8.17.0"
+  }
+}

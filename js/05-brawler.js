@@ -152,6 +152,8 @@ class Brawler {
     };
     this.atkDur = (durs[this.atkKind] || 0.3) * (superShot ? 1.25 : 1);
     this.fireAnim = 1;
+    // сетевой матч: анимация выстрела/супера уходит сопернику
+    if (this.game && this.game.netMatch && this === this.game.player) Net.sendFireAnim(this.atkKind, this.atkSuper);
   }
 
   /* --- атака: у каждого бойца своя механика --- */
@@ -219,6 +221,7 @@ class Brawler {
     const knock = cfg.knock || 200;
     let hits = 0;
 
+    if (!opts.visualOnly) { // визуальный удар сетевого соперника — без урона и сломанных ящиков
     const list = game.brawlers;
     for (let i = 0; i < list.length; i++) {
       const e = list[i];
@@ -248,6 +251,7 @@ class Brawler {
       }
     }
 
+    } // /visualOnly
     game.spawnMeleeArc(this.x, this.y - 36, this.aim, range, half, cfg.bulletColor || '#ffd23f', hits > 0);
     game.addShake(hits ? 9 : 3.5);
     if (hits) game.addText(this.x + Math.cos(this.aim) * 26, this.y - 96, 'ХРЯСЬ!', cfg.bulletColor || '#ffd23f', 22);
@@ -287,6 +291,7 @@ class Brawler {
     const bopts = {
       dmgMul: opts.dmgMul || this.dmgMul || 1,
       superShot: !!opts.superShot,
+      visualOnly: !!opts.visualOnly,
       form: opts.form || 'anon',
       lob: true, tx, ty,
       lobH: cfg.lobH || 130,
@@ -325,6 +330,13 @@ class Brawler {
   takeDamage(dmg, sx, sy, opts) {
     if (!this.alive) return;
     opts = opts || {};
+    // сетевой матч: урон по прокси соперника начисляет стрелок —
+    // локально не применяем, шлём пакет hit жертве
+    if (this.isRemoteProxy && this.game.netMatch) {
+      this.lastKiller = opts.src || this.lastKiller;
+      Net.sendHit(this.slot, dmg, opts);
+      return;
+    }
     // доп. здоровье щита АМОНИМУСА принимает урон первым
     if (this.shieldHp > 0) {
       const absorb = Math.min(this.shieldHp, dmg);
@@ -394,6 +406,7 @@ class Brawler {
   die() {
     if (!this.alive) return;
     this.alive = false;
+    if (this.game.netMatch && this === this.game.player) Net.sendDead(); // соперник узнает о победе
     this.game.onBrawlerDeath(this);
   }
 
