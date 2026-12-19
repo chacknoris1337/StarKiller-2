@@ -3641,7 +3641,7 @@ const M3 = (function () {
 
   const shadeCache = new Map();
   function shade(hex, k) {
-    const q = Math.round(k * 40) / 40;
+    const q = Math.round(k * 200) / 200;
     const key = hex + '|' + q;
     let v = shadeCache.get(key);
     if (v !== undefined) return v;
@@ -3777,42 +3777,11 @@ const M3 = (function () {
     return v;
   }
 
-  /* силуэт детали: выпуклая оболочка спроецированных точек */
-  function hullPath(ctx, pts) {
-    const n = pts.length / 2;
-    if (n < 3) return false;
-    const idx = [];
-    for (let i = 0; i < n; i++) idx.push(i);
-    idx.sort(function (a, b) { return pts[a * 2] - pts[b * 2] || pts[a * 2 + 1] - pts[b * 2 + 1]; });
-    function cross(o, a, b) {
-      return (pts[a * 2] - pts[o * 2]) * (pts[b * 2 + 1] - pts[o * 2 + 1]) -
-             (pts[a * 2 + 1] - pts[o * 2 + 1]) * (pts[b * 2] - pts[o * 2]);
-    }
-    const lower = [];
-    for (let i = 0; i < n; i++) {
-      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], idx[i]) <= 0) lower.pop();
-      lower.push(idx[i]);
-    }
-    const upper = [];
-    for (let i = n - 1; i >= 0; i--) {
-      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], idx[i]) <= 0) upper.pop();
-      upper.push(idx[i]);
-    }
-    lower.pop(); upper.pop();
-    const h = lower.concat(upper);
-    if (h.length < 3) return false;
-    ctx.beginPath();
-    ctx.moveTo(pts[h[0] * 2], pts[h[0] * 2 + 1]);
-    for (let i = 1; i < h.length; i++) ctx.lineTo(pts[h[i] * 2], pts[h[i] * 2 + 1]);
-    ctx.closePath();
-    return true;
-  }
-
   /* --- отрисовка модели ---
      o: {x,y,scale,yaw,pitch,flash,lod,twoPass,grp:{head:{yaw,pitch,pivot}}}   */
   const SCR = {
-    pts: new Float32Array(8192),     // проекции точек граней
-    hull: new Float32Array(4096),    // точки силуэтов деталей
+    pts: new Float32Array(16384),     // проекции точек граней
+    hull: new Float32Array(8192),    // точки силуэтов деталей
     items: [],                       // пул записей о гранях
     partHull: [],                    // силуэты деталей текущего вызова
     idx: [],                         // индексы для сортировки
@@ -3885,10 +3854,25 @@ const M3 = (function () {
         gpx = pv[0]; gpy = pv[1]; gpz = pv[2];
       }
 
-      // --- силуэт детали заодно даёт габариты для отсечения мелочи ---
+      // --- размер детали по 3D-экстенту: не зависит от поворота, ---
+      // --- поэтому LOD-отсечение и обводка не мигают при вращении  ---
+      let sz3 = part._sz3;
+      if (sz3 === undefined) {
+        const vr0 = vertsOf(part);
+        let mnx = 1e9, mxx = -1e9, mny = 1e9, mxy = -1e9, mnz = 1e9, mxz = -1e9;
+        for (let q0 = 0; q0 < vr0.length; q0++) {
+          const vx0 = vr0[q0][0], vy0 = vr0[q0][1], vz0 = vr0[q0][2];
+          if (vx0 < mnx) mnx = vx0; if (vx0 > mxx) mxx = vx0;
+          if (vy0 < mny) mny = vy0; if (vy0 > mxy) mxy = vy0;
+          if (vz0 < mnz) mnz = vz0; if (vz0 > mxz) mxz = vz0;
+        }
+        sz3 = part._sz3 = (mxx - mnx) + (mxy - mny) + (mxz - mnz);
+      }
+      if (lod && sz3 * s < (lod >= 2 ? 24 : 13)) continue;
+      const size = sz3 * s;
+      // --- силуэт детали: точки идут подряд в общий буфер ---
       const vr = vertsOf(part);
       const hOff = nHull, hStart = nHull;
-      let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
       for (let q = 0; q < vr.length; q++) {
         let x = vr[q][0], y = vr[q][1], z = vr[q][2];
         if (g) {
@@ -3901,16 +3885,9 @@ const M3 = (function () {
         const vx = x * cy + z * sy, vz = -x * sy + z * cy;
         const py = y * cp - vz * sp, pz = y * sp + vz * cp;
         const per = 1 / (1 + pz * 0.0018);
-        const sx = ox + vx * s * per, sy2 = oy - py * s * per;
-        hull[hOff] = sx; hull[hOff + 1] = sy2;
-        nHull = hOff + 2;
-        if (sx < minX) minX = sx;
-        if (sx > maxX) maxX = sx;
-        if (sy2 < minY) minY = sy2;
-        if (sy2 > maxY) maxY = sy2;
+        hull[nHull] = ox + vx * s * per; hull[nHull + 1] = oy - py * s * per;
+        nHull += 2;
       }
-      const size = (maxX - minX) + (maxY - minY);
-      if (lod && size < (lod >= 2 ? 22 : 12) * s) { nHull = hStart; continue; }
 
       // --- видимые грани ---
       const fs = facesOf(part, lod);
@@ -3926,7 +3903,7 @@ const M3 = (function () {
         }
         const wnx = nx * cy + nz * sy, wnz = -nx * sy + nz * cy;
         const rny = ny * cp - wnz * sp, rnz = ny * sp + wnz * cp;
-        if (rnz <= 0.0001) continue;
+        if (rnz <= 0.006) continue;
 
         const fOff = nPts;
         const vs = face.v;
@@ -3952,8 +3929,8 @@ const M3 = (function () {
         drawn++;
         const lum = 0.64 + 0.56 * Math.max(0, wnx * LIGHT[0] + rny * LIGHT[1] + rnz * LIGHT[2]);
         let it = items[nItems];
-        if (!it) { it = items[nItems] = { off: 0, len: 0, z: 0, i: 0, color: '', sz: 0 }; }
-        it.off = fOff; it.len = vs.length * 2; it.z = fz; it.i = i; it.sz = size;
+        if (!it) { it = items[nItems] = { off: 0, len: 0, z: 0, i: 0, color: '', sz: 0, qz: 0 }; }
+        it.off = fOff; it.len = vs.length * 2; it.z = fz; it.i = i; it.sz = size; it.qz = Math.round(fz * 4);
         it.color = flash ? '#ffffff' : shade(part.color, lum);
         nItems++;
       }
@@ -3961,14 +3938,14 @@ const M3 = (function () {
       let ph = SCR.partHull[i];
       if (!ph) ph = SCR.partHull[i] = { hOff: 0, hLen: 0, big: false };
       ph.hOff = hOff; ph.hLen = nHull - hOff;
-      ph.big = !part.ns && (size > (lod >= 2 ? 28 : (lod ? 22 : 7)) * s);
+      ph.big = !part.ns && (size > (lod >= 2 ? 30 : (lod ? 24 : 8)));
     }
 
     // сортировка граней по глубине (пузырьковая сортировка индексов — стабильна и без мусора)
     const idx = SCR.idx;
     idx.length = nItems;
     for (let i = 0; i < nItems; i++) idx[i] = i;
-    idx.sort(function (a, b) { return items[a].z - items[b].z; });
+    idx.sort(function (a, b) { return (items[a].qz - items[b].qz) || (a - b); });
 
     ctx.lineJoin = 'round';
     ctx.strokeStyle = flash ? '#ffffff' : DARK;
@@ -6551,10 +6528,15 @@ class Game {
         // LOD: свой боец — в полной детализации, ближние боты — средняя,
         // дальние (на экране мелкие) — упрощённая
         const bx = it.brawler;
-        let blod = 1;
+        let blod;
         if (bx.team === 0) blod = 0;
-        else if (this.player && this.player.alive
-          && dist(bx.x, bx.y, this.player.x, this.player.y) > 380) blod = 2;
+        else {
+          const bd = (this.player && this.player.alive) ? dist(bx.x, bx.y, this.player.x, this.player.y) : 0;
+          blod = bx._blod || 1;
+          if (blod === 1 && bd > 420) blod = 2;       // далеко — упрощённая модель
+          else if (blod === 2 && bd < 340) blod = 1;  // ближе — средняя (полоса 340..420 без переключений)
+          bx._blod = blod;
+        }
         bx.drawAt(ctx, bx.x, bx.y - jh, 1, this.time, true, blod);
         ctx.restore();
       } else if (it.bullet) it.bullet.draw(ctx);
