@@ -2728,20 +2728,21 @@ class Bullet {
    freq — частота шагов, legAmp/bobAmp/sway — походка,
    armSwing — взмах рук при ходьбе, hunch — наклон корпуса,
    breathe — дыхание в покое, recoil — отдача руки при выстреле,
-   spawn — анимация появления в лобби при выборе бойца
+   spawn — фирменная атака в лобби при выборе бойца (atkKind),
+   twoHand — двуручный хват оружия (опорная рука доводится к стволу)
    ============================================================ */
 const ANIM_STYLE = {
-  mike:   { freq: 0.92, legAmp: 1.0,  bobAmp: 1.25, sway: 0.08, yawSway: 0.10, armSwing: 0.35, hunch: 0.06,  breathe: 1.2, headBob: 0.04, recoil: 0.85, spawn: 'drop' },
-  otto:   { freq: 1.35, legAmp: 0.6,  bobAmp: 0.55, sway: 0.12, yawSway: 0.18, armSwing: 1.0,  hunch: 0.14,  breathe: 0.8, headBob: 0.12, recoil: 0.5,  spawn: 'tumble' },
-  anon:   { freq: 1.0,  legAmp: 0.7,  bobAmp: 0.45, sway: 0.04, yawSway: 0.05, armSwing: 0.3,  hunch: 0.22,  breathe: 0.6, headBob: 0.03, recoil: 0.45, spawn: 'fade' },
-  zeus:   { freq: 0.88, legAmp: 1.05, bobAmp: 1.1,  sway: 0.09, yawSway: 0.12, armSwing: 0.85, hunch: 0.03,  breathe: 1.3, headBob: 0.03, recoil: 0.7,  spawn: 'drop' },
-  mikrt:  { freq: 1.25, legAmp: 0.65, bobAmp: 0.9,  sway: 0.17, yawSway: 0.22, armSwing: 0.55, hunch: 0.18,  breathe: 1.4, headBob: 0.08, recoil: 0.6,  spawn: 'leap' },
-  elena:  { freq: 1.12, legAmp: 0.85, bobAmp: 0.85, sway: 0.05, yawSway: 0.08, armSwing: 0.7,  hunch: 0.05,  breathe: 0.9, headBob: 0.05, recoil: 0.55, spawn: 'spin' },
-  robot:  { freq: 1.0,  legAmp: 0.75, bobAmp: 0.35, sway: 0.0,  yawSway: 0.0,  armSwing: 0.25, hunch: 0.0,   breathe: 0.3, headBob: 0.0,  recoil: 0.35, spawn: 'glitch', robot: true },
-  veter:  { freq: 1.2,  legAmp: 0.7,  bobAmp: 1.5,  sway: 0.07, yawSway: 0.06, armSwing: 0.5,  hunch: -0.05, breathe: 1.0, headBob: 0.06, recoil: 0.4,  spawn: 'spin' },
-  airman: { freq: 1.05, legAmp: 0.5,  bobAmp: 0.45, sway: 0.03, yawSway: 0.04, armSwing: 0.45, hunch: 0.16,  breathe: 0.7, headBob: 0.04, recoil: 0.4,  spawn: 'spin' }
+  mike:   { freq: 0.95, legAmp: 0.8,  bobAmp: 0.8,  sway: 0.03, yawSway: 0.04, armSwing: 0.2,  hunch: 0.05,  breathe: 1.1, headBob: 0.03, recoil: 0.5,  twoHand: true, spawn: 'shotgun' },
+  otto:   { freq: 1.28, legAmp: 0.55, bobAmp: 0.45, sway: 0.05, yawSway: 0.08, armSwing: 0.85, hunch: 0.12,  breathe: 0.8, headBob: 0.10, recoil: 0.4,  spawn: 'tumble' },
+  anon:   { freq: 1.05, legAmp: 0.6,  bobAmp: 0.35, sway: 0.02, yawSway: 0.03, armSwing: 0.25, hunch: 0.2,   breathe: 0.6, headBob: 0.02, recoil: 0.35, spawn: 'lob' },
+  zeus:   { freq: 0.9,  legAmp: 0.85, bobAmp: 0.8,  sway: 0.04, yawSway: 0.05, armSwing: 0.6,  hunch: 0.02,  breathe: 1.2, headBob: 0.02, recoil: 0.5,  spawn: 'quake' },
+  mikrt:  { freq: 1.22, legAmp: 0.55, bobAmp: 0.65, sway: 0.10, yawSway: 0.12, armSwing: 0.45, hunch: 0.15,  breathe: 1.3, headBob: 0.06, recoil: 0.4,  spawn: 'melee' },
+  elena:  { freq: 1.1,  legAmp: 0.7,  bobAmp: 0.6,  sway: 0.02, yawSway: 0.04, armSwing: 0.55, hunch: 0.04,  breathe: 0.9, headBob: 0.04, recoil: 0.35, spawn: 'shot' },
+  robot:  { freq: 1.0,  legAmp: 0.65, bobAmp: 0.25, sway: 0.0,  yawSway: 0.0,  armSwing: 0.15, hunch: 0.0,   breathe: 0.25, headBob: 0.0, recoil: 0.3,  twoHand: true, robot: true, spawn: 'laser' },
+  veter:  { freq: 1.16, legAmp: 0.6,  bobAmp: 1.0,  sway: 0.03, yawSway: 0.04, armSwing: 0.35, hunch: -0.02, breathe: 1.0, headBob: 0.05, recoil: 0.3,  spawn: 'tornado' },
+  airman: { freq: 1.05, legAmp: 0.45, bobAmp: 0.35, sway: 0.015, yawSway: 0.03, armSwing: 0.3, hunch: 0.14,  breathe: 0.7, headBob: 0.03, recoil: 0.3,  spawn: 'vortex' }
 };
-const ANIM_DEFAULT = { freq: 1, legAmp: 0.8, bobAmp: 1, sway: 0.07, yawSway: 0.08, armSwing: 0.55, hunch: 0.08, breathe: 1, headBob: 0.05, recoil: 0.5, spawn: 'drop' };
+const ANIM_DEFAULT = { freq: 1, legAmp: 0.7, bobAmp: 0.7, sway: 0.04, yawSway: 0.05, armSwing: 0.5, hunch: 0.08, breathe: 1, headBob: 0.04, recoil: 0.4, spawn: 'shot' };
 function animStyleOf(look) { return ANIM_STYLE[look] || ANIM_DEFAULT; }
 
 class Brawler {
@@ -3130,7 +3131,7 @@ class Brawler {
     // стиль анимации этого бойца: своя походка, дыхание и отдача
     const stA = animStyleOf(this.look);
     let phA = this.walkPhase * (stA.freq || 1);
-    if (stA.robot) phA = Math.round(phA / (Math.PI / 3)) * (Math.PI / 3); // робот шагает рывками
+    if (stA.robot) phA = Math.round(phA / (Math.PI / 4)) * (Math.PI / 4); // робот шагает рывками
     const wAmpPrev = (this.walkAmp === undefined) ? (this.moving ? 1 : 0) : this.walkAmp;
     const bob = this.moving
       ? Math.abs(Math.sin(phA)) * 5.2 * stA.bobAmp * wAmpPrev + (1 - wAmpPrev) * Math.sin(time * 2.6 + this.bobOffset) * 1.6
@@ -3143,7 +3144,7 @@ class Brawler {
     const atkSqOn = (this.atkT !== undefined && this.atkT < (this.atkDur || 0.3));
     const atkSq = atkSqOn ? Math.sin(Math.PI * clamp(this.atkT / (this.atkDur || 0.3), 0, 1)) : 0;
     const sqMul = (this.atkKind === 'melee' || this.atkKind === 'quake' || this.atkKind === 'lob' || this.atkKind === 'tumble') ? 1 : 0.45;
-    const squash = atkSq * 0.07 * sqMul * (this.atkSuper ? 1.4 : 1);
+    const squash = atkSq * 0.032 * sqMul * (this.atkSuper ? 1.4 : 1);
 
     ctx.save();
     ctx.translate(x, y);
@@ -3177,7 +3178,8 @@ class Brawler {
       const now = time || 0;
       const dt = Math.min(0.06, Math.max(0, now - (this._yawT === undefined ? now : this._yawT)));
       this._yawT = now;
-      yaw = angleLerp(prev, aimYaw, 1 - Math.exp(-11 * dt));
+      const yawSpeed = this.moving ? 14 : 24; // корпус поворачивается за курсором (на месте — почти сразу)
+      yaw = angleLerp(prev, aimYaw, 1 - Math.exp(-yawSpeed * dt));
       this.bodyYaw3d = yaw;
       hy = clamp(angleDiff(yaw, aimYaw), -0.7, 0.7);
     }
@@ -3216,65 +3218,78 @@ class Brawler {
     let atkArmR = 0, atkArmL = 0, atkYawL = 0, atkYawR = 0;
     let atkTwist = 0, atkCrouch = 0, atkHead = 0, atkPitch = 0;
     switch (this.atkKind || 'shot') {
-      case 'melee': // удар рукой сверху вниз с замахом и подшагом корпусом
-        atkArmR = (0.85 * wind - 1.45 * strike) * atkMul; atkArmL = -0.55 * strike;
-        atkTwist = 0.38 * wind - 0.28 * strike; atkCrouch = 0.55 * strike;
-        atkHead = 0.3 * strike; atkPitch = 0.22 * strike;
+      case 'melee': // короткий удар с замахом, без размахивания через голову
+        atkArmR = (0.55 * wind - 0.95 * strike) * atkMul; atkArmL = -0.35 * strike;
+        atkTwist = 0.22 * wind - 0.18 * strike; atkCrouch = 0.35 * strike;
+        atkHead = 0.18 * strike; atkPitch = 0.14 * strike;
         break;
-      case 'lob': case 'tumble': case 'tumbleHoming': case 'poison': case 'crack': // бросок сверху
-        atkArmR = (1.15 * wind - 1.65 * strike) * atkMul; atkArmL = 0.5 * wind - 0.3 * strike;
-        atkTwist = 0.45 * wind - 0.3 * strike; atkCrouch = 0.4 * strike;
-        atkHead = -0.15 * strike; atkPitch = 0.18 * strike;
+      case 'lob': case 'tumble': case 'tumbleHoming': case 'poison': case 'crack': // аккуратный бросок сверху
+        atkArmR = (0.7 * wind - 1.05 * strike) * atkMul; atkArmL = 0.3 * wind - 0.2 * strike;
+        atkTwist = 0.25 * wind - 0.18 * strike; atkCrouch = 0.25 * strike;
+        atkHead = -0.08 * strike; atkPitch = 0.1 * strike;
         break;
-      case 'hook': // захват крюком: замах — и рывок рукой
-        atkArmR = (0.8 * wind - 1.3 * strike) * atkMul; atkArmL = -0.4 * strike;
-        atkTwist = 0.3 * wind; atkCrouch = 0.35 * strike;
+      case 'hook': // рывок крюком из короткого замаха
+        atkArmR = (0.55 * wind - 0.9 * strike) * atkMul; atkArmL = -0.3 * strike;
+        atkTwist = 0.2 * wind; atkCrouch = 0.25 * strike; atkHead = 0.1 * strike;
         break;
-      case 'shotgun': // мощная отдача назад, вторая рука страхует ствол
-        atkArmR = 1.15 * fire * atkMul; atkArmL = -0.55 * fire;
-        atkCrouch = 0.45 * fire; atkHead = -0.18 * fire; atkPitch = -0.1 * fire;
+      case 'shotgun': // дробовик в обеих руках: короткая отдача, помпа — в grp ниже
+        atkArmR = 0.38 * fire * atkMul; atkArmL = -0.25 * fire;
+        atkCrouch = 0.3 * fire; atkHead = -0.1 * fire; atkPitch = -0.05 * fire;
         break;
-      case 'shot': // выстрел из револьвера / большие пули: кисть уходит назад
-        atkArmR = 0.6 * fire * atkMul; atkArmL = -0.35 * fire;
-        atkCrouch = 0.25 * fire; atkHead = -0.12 * fire;
+      case 'shot': // револьвер: лёгкий подброс кисти, ствол остаётся на цели
+        atkArmR = 0.3 * fire * atkMul; atkArmL = -0.2 * fire;
+        atkCrouch = 0.15 * fire; atkHead = -0.08 * fire;
         break;
-      case 'burst': // очередь робота: короткие импульсы, голова чуть дёргается
-        atkArmR = 0.45 * fire; atkHead = -0.08 * fire;
-        if (stA.robot) atkHead += Math.sin(animNow * 63) * 0.03 * fire;
+      case 'burst': // очередь: короткие импульсы, у робота — мелкая дрожь головы
+        atkArmR = 0.22 * fire; atkHead = -0.05 * fire;
+        if (stA.robot) atkHead += Math.sin(animNow * 63) * 0.015 * fire;
         break;
-      case 'stream': // поток воздуха: левая рука поднята и ведёт волну, правая дрожит
-        atkArmR = -0.18 * fire + Math.sin(animNow * 44 + this.bobOffset) * 0.09 * fire;
-        atkArmL = -1.05 * fire; atkYawL = 0.5 * fire;
-        atkCrouch = 0.2 * fire; atkPitch = 0.12 * fire;
+      case 'stream': // поток воздуха: обе руки вперёд, слегка дрожат
+        atkArmR = -0.55 * fire + Math.sin(animNow * 44 + this.bobOffset) * 0.05 * fire;
+        atkArmL = -0.55 * fire; atkYawL = 0.25 * fire;
+        atkCrouch = 0.15 * fire; atkPitch = 0.08 * fire;
         break;
       case 'laser': // робот целится обеими руками вперёд
-        atkArmR = -1.35 * strike * atkMul; atkArmL = -1.35 * strike * atkMul;
-        atkYawL = 0.35 * strike; atkYawR = -0.35 * strike;
-        atkCrouch = 0.3 * strike; atkHead = 0.12 * strike;
+        atkArmR = -0.85 * strike * atkMul; atkArmL = -0.85 * strike * atkMul;
+        atkYawL = 0.25 * strike; atkYawR = -0.25 * strike;
+        atkCrouch = 0.2 * strike; atkHead = 0.08 * strike;
         break;
       case 'quake': // обе руки в пол — землетрясение
-        atkArmR = -1.25 * strike * atkMul; atkArmL = -1.25 * strike * atkMul;
-        atkCrouch = 0.85 * strike; atkPitch = 0.3 * strike; atkHead = 0.35 * strike;
+        atkArmR = -0.85 * strike * atkMul; atkArmL = -0.85 * strike * atkMul;
+        atkCrouch = 0.6 * strike; atkPitch = 0.2 * strike; atkHead = 0.25 * strike;
         break;
-      case 'shield': // руки вверх в защитную стойку
-        atkArmR = -2.0 * strike; atkArmL = -2.0 * strike;
-        atkHead = 0.4 * strike; atkCrouch = 0.3 * strike;
+      case 'shield': // руки вперёд в защитную стойку
+        atkArmR = -1.1 * strike; atkArmL = -1.1 * strike;
+        atkHead = 0.3 * strike; atkCrouch = 0.2 * strike;
         break;
       case 'jump': // присед в замахе — и тело вверх
-        atkArmR = -1.7 * strike; atkArmL = -1.5 * strike;
-        atkCrouch = -0.3 * wind + 0.4 * strike;
+        atkArmR = -1.0 * strike; atkArmL = -0.9 * strike;
+        atkCrouch = -0.2 * wind + 0.3 * strike;
         break;
       case 'tornado': // закрутка торнадо: корпус разворачивается, руки в стороны
-        atkTwist = 1.1 * strike; atkYawL = 0.95 * strike; atkYawR = -0.95 * strike;
-        atkArmR = -0.7 * strike; atkArmL = -0.7 * strike; atkCrouch = 0.25 * strike;
+        atkTwist = 0.7 * strike; atkYawL = 0.7 * strike; atkYawR = -0.7 * strike;
+        atkArmR = -0.45 * strike; atkArmL = -0.45 * strike; atkCrouch = 0.15 * strike;
         break;
       case 'vortex': // воронка: руки собраны перед собой, тянут врагов
-        atkArmR = -0.95 * strike; atkArmL = -0.95 * strike;
-        atkYawL = -0.45 * strike; atkYawR = 0.45 * strike;
-        atkCrouch = 0.45 * strike; atkPitch = 0.2 * strike; atkHead = 0.25 * strike;
+        atkArmR = -0.7 * strike; atkArmL = -0.7 * strike;
+        atkYawL = -0.3 * strike; atkYawR = 0.3 * strike;
+        atkCrouch = 0.3 * strike; atkPitch = 0.12 * strike; atkHead = 0.15 * strike;
         break;
-      default: // прочая стрельба: умеренная отдача
-        atkArmR = 0.5 * fire * atkMul;
+      default: // прочая стрельба: короткая отдача
+        atkArmR = 0.3 * fire * atkMul;
+    }
+    /* Двуручный хват (Майк с дробовиком, Робот с очередью):
+       левая рука доводится к стволу через roll, обе руки «ведут» оружие
+       и не машут при ходьбе; у дробовика после выстрела — помпа. */
+    let gripRollL = 0, gripRollR = 0, gripPitchL = null, gripPitchR = null;
+    if (stA.twoHand && this.alive) {
+      const pump = (this.atkKind === 'shotgun' && atkOn) ? Math.sin(Math.PI * clamp((ak - 0.3) / 0.55, 0, 1)) : 0;
+      gripPitchL = -0.62 - 0.22 * pump + atkArmL * 0.4 + this.reloadAmp * 0.5;
+      gripRollL = 1.02;
+      gripRollR = -0.3;
+      gripPitchR = -0.38 + atkArmR + breathe + this.reloadAmp * 0.55 + air * 0.2;
+    } else if (this.atkKind === 'stream' && fire > 0.05) {
+      gripRollL = 0.45; gripRollR = -0.18;
     }
     // при атаке шаг замирает (боец упирается ногами), корпус скручивается за ударом
     const brace = atkOn ? (1 - 0.45 * Math.max(strike, fire)) : 1;
@@ -3291,14 +3306,18 @@ class Brawler {
       grp.legR = { pitch: sw * 0.8 - air * 0.62, pivot: model.legR };
     }
     if (model.armL) {
-      grp.armL = { yaw: hy * 0.55 + atkYawL, pitch: -sw * 0.55 * stA.armSwing + air * 0.35 + atkArmL, pivot: model.armL };
+      grp.armL = {
+        yaw: hy * 0.55 + atkYawL,
+        pitch: (gripPitchL !== null) ? gripPitchL : (-sw * 0.55 * stA.armSwing + air * 0.35 + atkArmL),
+        roll: gripRollL, pivot: model.armL
+      };
     }
     if (model.armR) {
-      // правая рука держит оружие: отдача отводит её назад, без патронов — опускается
+      // правая рука держит оружие: отдача короткая, без патронов рука опускается
       grp.armR = {
         yaw: hy + atkYawR,
-        pitch: sw * 0.4 * stA.armSwing + air * 0.3 - fire * 0.45 * stA.recoil + atkArmR + breathe + this.reloadAmp * 0.55,
-        pivot: model.armR
+        pitch: (gripPitchR !== null) ? gripPitchR : (sw * 0.4 * stA.armSwing + air * 0.3 - fire * 0.45 * stA.recoil + atkArmR + breathe + this.reloadAmp * 0.55),
+        roll: gripRollR, pivot: model.armR
       };
     }
     ctx.translate(0, atkCrouch * 5); // присед в момент удара
@@ -3857,11 +3876,12 @@ const M3 = (function () {
       const part = parts[i];
       if (lod && part.det) continue;
       const g = (part.g && grp) ? grp[part.g] : null;
-      let gcy = 1, gsy = 0, gcp = 1, gsp = 0, gpx = 0, gpy = 0, gpz = 0;
+      let gcy = 1, gsy = 0, gcp = 1, gsp = 0, gcr = 1, gsr = 0, gpx = 0, gpy = 0, gpz = 0;
       if (g) {
-        const gy = g.yaw || 0, gp = g.pitch || 0, pv = g.pivot || [0, 0, 0];
+        const gy = g.yaw || 0, gp = g.pitch || 0, gr = g.roll || 0, pv = g.pivot || [0, 0, 0];
         gcy = Math.cos(gy); gsy = Math.sin(gy);
         gcp = Math.cos(gp); gsp = Math.sin(gp);
+        gcr = Math.cos(gr); gsr = Math.sin(gr);
         gpx = pv[0]; gpy = pv[1]; gpz = pv[2];
       }
 
@@ -3872,7 +3892,8 @@ const M3 = (function () {
       for (let q = 0; q < vr.length; q++) {
         let x = vr[q][0], y = vr[q][1], z = vr[q][2];
         if (g) {
-          const dx = x - gpx, dy = y - gpy, dz = z - gpz;
+          let dx = x - gpx, dy = y - gpy; const dz = z - gpz;
+          if (gsr) { const rx0 = dx * gcr - dy * gsr, ry0 = dx * gsr + dy * gcr; dx = rx0; dy = ry0; } // roll: рука тянется внутрь к оружию
           const rx = dx * gcy + dz * gsy, rz = -dx * gsy + dz * gcy;
           const ry2 = dy * gcp - rz * gsp, rz2 = dy * gsp + rz * gcp;
           x = gpx + rx; y = gpy + ry2; z = gpz + rz2;
@@ -3898,6 +3919,7 @@ const M3 = (function () {
         const face = fs[f];
         let nx = face.n[0], ny = face.n[1], nz = face.n[2];
         if (g) {
+          if (gsr) { const rx0 = nx * gcr - ny * gsr, ry0 = nx * gsr + ny * gcr; nx = rx0; ny = ry0; } // roll для нормалей
           const rx = nx * gcy + nz * gsy, rz = -nx * gsy + nz * gcy;
           const ry2 = ny * gcp - rz * gsp, rz2 = ny * gsp + rz * gcp;
           nx = rx; ny = ry2; nz = rz2;
@@ -3912,7 +3934,8 @@ const M3 = (function () {
         for (let k = 0; k < vs.length; k++) {
           let x = vs[k][0], y = vs[k][1], z = vs[k][2];
           if (g) {
-            const dx = x - gpx, dy = y - gpy, dz = z - gpz;
+            let dx = x - gpx, dy = y - gpy; const dz = z - gpz;
+            if (gsr) { const rx0 = dx * gcr - dy * gsr, ry0 = dx * gsr + dy * gcr; dx = rx0; dy = ry0; } // roll: рука тянется внутрь к оружию
             const rx = dx * gcy + dz * gsy, rz = -dx * gsy + dz * gcy;
             const ry2 = dy * gcp - rz * gsp, rz2 = dy * gsp + rz * gcp;
             x = gpx + rx; y = gpy + ry2; z = gpz + rz2;
@@ -5463,6 +5486,7 @@ class Game {
     cv.addEventListener('mousemove', (e) => {
       this.input.mouse.x = e.clientX;
       this.input.mouse.y = e.clientY;
+      this._mouseSeen = true;
       if (this.heroDrag) this.moveHeroDrag(e.clientX, e.clientY);
       // гибридные устройства: мышь перебивает тач-прицел
       if (this.input.aimAngle !== null) this.input.aimAngle = null;
@@ -5719,7 +5743,7 @@ class Game {
     if (this.progress) { this.progress.selected = this.selected; this.saveNow(); }
     this.menuHero = new Player(this, 0, 0, CHARACTERS[this.selected]);
     this.menuHero.spawnT0 = this.time; // анимация появления в лобби стартует сейчас
-    this.menuHero.spawnKind = animStyleOf(this.menuHero.look).spawn || 'drop';
+    this.menuHero.spawnKind = animStyleOf(this.menuHero.look).spawn || 'shot';
     const btns = document.querySelectorAll('#roster .hero');
     for (let k = 0; k < btns.length; k++) btns[k].classList.toggle('active', k === this.selected);
     this.renderHeroInfo();
@@ -7302,24 +7326,36 @@ class Game {
     this.heroDrag = null;
     this.heroTouchId = null;
     if (d) this.heroSpinV = clamp(d.vx, -14, 14);
+    this.heroCursorYaw = this.heroSpin; // доводчик за курсором стартует от текущей позы
     if (this.canvas && this.state === 'menu') this.canvas.style.cursor = 'grab';
   }
 
   updateHeroSpin(dt) {
     if (this.heroSpin === undefined) { this.heroSpin = -0.4; this.heroSpinV = 0; this.heroPitch = 0.14; }
     if (this.heroDrag) return;
+    let pitchTarget = 0.14;
     if (Math.abs(this.heroSpinV) > 0.12) {
       this.heroSpin += this.heroSpinV * dt;
       this.heroSpinV *= Math.pow(0.02, dt); // плавное затухание
+      this.heroCursorYaw = this.heroSpin;
+    } else if (this._mouseSeen && this.menuLayout) {
+      // персонаж поворачивается за курсором: корпус — в сторону мыши,
+      // вертикаль мыши добавляет наклон модели (pitch)
+      const cx = this.W / 2;
+      const cy = this.menuLayout.py - 70 * this.menuLayout.sc;
+      let target = Math.atan2(this.input.mouse.y - cy, this.input.mouse.x - cx) + Math.PI / 2;
+      target = Math.atan2(Math.sin(target), Math.cos(target));
+      if (this.heroCursorYaw === undefined) this.heroCursorYaw = this.heroSpin;
+      this.heroCursorYaw = angleLerp(this.heroCursorYaw, target, 1 - Math.exp(-7 * dt));
+      this.heroSpin = angleLerp(this.heroSpin, this.heroCursorYaw, 1 - Math.exp(-9 * dt));
+      pitchTarget = clamp(0.14 + (this.input.mouse.y - cy) * 0.0011, -0.12, 0.5);
     } else {
-      // в простое боец возвращается лицом к экрану и мягко покачивается:
-      // раньше тут было авто-вращение 0.45 рад/с, и пол-оборота герой стоял спиной
+      // мышь ещё не двигалась (старт или тач-устройство): мягкое покачивание лицом к экрану
       const swayIdle = -0.4 + Math.sin(this.time * 0.5) * 0.32;
       this.heroSpin = angleLerp(this.heroSpin, swayIdle, 1 - Math.exp(-2.4 * dt));
     }
-    this.heroPitch += (0.14 - this.heroPitch) * Math.min(1, dt * 3);
+    this.heroPitch += (pitchTarget - this.heroPitch) * Math.min(1, dt * 4);
   }
-
   renderMenu() {
     const ctx = this.ctx;
     const W = this.W, H = this.H, t = this.time;
@@ -7403,7 +7439,8 @@ class Game {
     const podY = Math.round((py - this.menuPod.h / 2) * pk) / pk;
     ctx.drawImage(this.menuPod.c, podX, podY, this.menuPod.w, this.menuPod.h);
 
-    // персонаж (выбранный игроком) + анимация появления при выборе в лобби
+    // персонаж (выбранный игроком): стоит на подиуме и показывает фирменную атаку,
+    // потом спокойно поворачивается за курсором в режиме ожидания
     const p = this.menuHero;
     if (p) {
       if (!this.menuLayout) this.layoutMenu();
@@ -7411,72 +7448,60 @@ class Game {
       const prevAim = p.aim;
       p.aim = -0.28 + Math.sin(t * 0.8) * 0.35;
       const bob = Math.sin(t * 2) * 6;
-      /* --- появление: каждый боец прибывает по-своему ---
-         drop — падение с приземлением (squash + кольцо),
-         spin — спиральный спуск с разворотом, tumble — кувырок в воздухе,
-         leap — прыжок в сторону с дугой, fade — подъём из тени,
-         glitch — робот собирается из помех */
-      const spKind = p.spawnKind || 'drop';
+      /* --- показ при выборе: ноги на подиуме, герой «стреляет»/атакует по кругу --- */
+      const showKind = p.spawnKind || 'shot';
       const spEl = (p.spawnT0 === undefined) ? 9 : (t - p.spawnT0);
-      let yOff = 0, xOff = 0, roll = 0, spinAdd = 0, alpha = 1;
-      let sqX = 1, sqY = 1, jumpH = 0, landT = 0.45, spDur = 0.95;
-      if (spKind === 'glitch') {
-        spDur = 0.55;
-        if (spEl < 0.4) {
-          alpha = (Math.sin(spEl * 47.3) > 0.15) ? 1 : 0.25;
-          xOff = Math.sin(spEl * 83) * 5 * sc;
-          sqY = 1 + Math.sin(spEl * 61) * 0.05;
-        }
-      } else if (spKind === 'fade') {
-        spDur = 0.7;
-        alpha = clamp(spEl / 0.55, 0, 1);
-        yOff = 30 * sc * (1 - alpha);
-        sqX = sqY = 0.88 + 0.12 * alpha;
-      } else if (spEl < spDur) {
-        const fall = clamp(spEl / landT, 0, 1);
-        const fe = fall * fall; // падение ускоряется к земле
-        yOff = (spKind === 'spin' ? -120 : -165) * sc * (1 - fe);
-        jumpH = 46 * (1 - fall); // ноги поджаты в воздухе
-        if (spKind === 'spin') spinAdd = (1 - fall) * (1 - fall) * TAU * 0.9;
-        else if (spKind === 'tumble') roll = (1 - fall) * TAU;
-        else if (spKind === 'leap') {
-          xOff = -155 * sc * (1 - fe);
-          yOff -= Math.sin(Math.PI * fall) * 35 * sc; // дуга прыжка
-        }
-        const lt = spEl - landT;
-        if (lt > 0) {
-          const dq = Math.exp(-lt * 5.5) * Math.cos(lt * 17);
-          sqY = 1 - 0.15 * dq; sqX = 1 + 0.11 * dq;
-        }
+      const showcasing = spEl < 1.5;
+      if (showcasing && (p.atkKind !== showKind || p.atkT > (p.atkDur || 0.3) * 0.9)) {
+        p.startAttackAnim(showKind, showKind === 'quake');
       }
-      const heroY = py - 14 + bob + yOff;
-      p.yaw3d = ((this.heroSpin === undefined) ? -0.4 : this.heroSpin) + spinAdd;
+      const heroY = py - 14 + bob;
+      const yawNow = (this.heroSpin === undefined) ? -0.4 : this.heroSpin;
+      p.yaw3d = yawNow;
       p.pitch3d = (this.heroPitch === undefined) ? 0.14 : this.heroPitch;
-      p.jumpH = jumpH;
+      let xJitter = 0;
+      if (showKind === 'laser' && spEl < 0.9) xJitter = Math.sin(t * 65) * 1.3 * sc * (1 - spEl / 0.9); // робот «запускается» на месте
       ctx.save();
-      ctx.translate(Math.sin(t * 0.8) * 3.5 + xOff, 0);   // живое покачивание на подиуме
-      if (alpha < 1) ctx.globalAlpha = alpha;
-      if (roll || sqX !== 1 || sqY !== 1) {
-        ctx.translate(px, heroY);
-        ctx.rotate(roll);
-        ctx.scale(sqX, sqY);
-        ctx.translate(-px, -heroY);
-      }
+      ctx.translate(Math.sin(t * 0.8) * 3.5 + xJitter, 0);   // живое покачивание на подиуме
       p.drawAt(ctx, px, heroY, sc * 0.98, t, false);
       ctx.restore();
-      p.jumpH = 0;
       p.yaw3d = null; p.pitch3d = undefined;
       p.aim = prevAim;
-      // расходящееся кольцо приземления в цвете бойца
-      const lt2 = spEl - landT;
-      if (spKind !== 'glitch' && spKind !== 'fade' && lt2 > 0 && lt2 < 0.4) {
-        const ru = lt2 / 0.4;
+      // вспышка выстрела у ствола — в момент отдачи фирменной атаки
+      const ranged = (showKind === 'shotgun' || showKind === 'shot' || showKind === 'laser' || showKind === 'burst');
+      if (showcasing && ranged && p.fireAnim > 0.72) {
+        const aimAng = yawNow - Math.PI / 2;
+        const chestX = px + xJitter, chestY = heroY - 56 * sc * (p.scale || 1);
+        const fx = chestX + Math.cos(aimAng) * 54 * sc;
+        const fy = chestY + Math.sin(aimAng) * 54 * sc;
+        const fr = 15 * sc * p.fireAnim;
         ctx.save();
-        ctx.globalAlpha = 0.75 * (1 - ru);
-        ctx.strokeStyle = (p.palette && p.palette.accent) || '#ffd23f';
-        ctx.lineWidth = 1 + 4 * sc * (1 - ru);
+        ctx.globalAlpha = clamp(p.fireAnim, 0, 1);
+        ctx.strokeStyle = '#fff3b0';
+        ctx.lineWidth = Math.max(2, 3.5 * sc);
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.ellipse(px, py - 2, (18 + 95 * ru) * sc, (7 + 32 * ru) * sc, 0, 0, TAU);
+        for (let i = 0; i < 4; i++) {
+          const a = aimAng + i * Math.PI / 2 + 0.4;
+          ctx.moveTo(fx + Math.cos(a) * fr * 0.35, fy + Math.sin(a) * fr * 0.35);
+          ctx.lineTo(fx + Math.cos(a) * fr, fy + Math.sin(a) * fr);
+        }
+        ctx.stroke();
+        ctx.fillStyle = (p.palette && p.palette.accent) || '#ffd23f';
+        ctx.beginPath();
+        ctx.arc(fx, fy, Math.max(2, 5 * sc * p.fireAnim), 0, TAU);
+        ctx.fill();
+        ctx.restore();
+      }
+      // наземные эффекты показа: удар в пол / торнадо / воронка — кольцо по подиуму
+      if (showcasing && (showKind === 'quake' || showKind === 'tornado' || showKind === 'vortex')) {
+        const ru = (spEl / 0.5) % 1;
+        ctx.save();
+        ctx.globalAlpha = 0.65 * (1 - ru);
+        ctx.strokeStyle = (p.palette && p.palette.accent) || '#ffd23f';
+        ctx.lineWidth = 1 + 3.5 * sc * (1 - ru);
+        ctx.beginPath();
+        ctx.ellipse(px, py - 2, (22 + 72 * ru) * sc, (8 + 26 * ru) * sc, 0, 0, TAU);
         ctx.stroke();
         ctx.restore();
       }
@@ -8694,7 +8719,7 @@ Object.assign(Game.prototype, {
       this.refreshHub();
       this.menuHero = new Player(this, 0, 0, CHARACTERS[this.selected]);
     this.menuHero.spawnT0 = this.time; // анимация появления в лобби стартует сейчас
-    this.menuHero.spawnKind = animStyleOf(this.menuHero.look).spawn || 'drop';
+    this.menuHero.spawnKind = animStyleOf(this.menuHero.look).spawn || 'shot';
       const btns = document.querySelectorAll('#roster .hero');
       for (let k = 0; k < btns.length; k++) btns[k].classList.toggle('active', k === this.selected);
       this.drawProfile();
