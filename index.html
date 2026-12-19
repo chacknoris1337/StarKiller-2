@@ -3641,7 +3641,7 @@ const M3 = (function () {
 
   const shadeCache = new Map();
   function shade(hex, k) {
-    const q = Math.round(k * 128) / 128; // плавное затенение: без ступенек, которые мерцают при вращении модели
+    const q = Math.round(k * 40) / 40;
     const key = hex + '|' + q;
     let v = shadeCache.get(key);
     if (v !== undefined) return v;
@@ -3659,15 +3659,11 @@ const M3 = (function () {
   }
   /* цилиндр/усечённый конус: r2 — радиус верхней грани (0 = конус) */
   function cyl(r, h, seg, x, y, z, color, o) {
-    // исходные 6–12 сегментов поднимаем до 13–22; LOD в facesOf режет обратно для дальних ботов
-    const segBoost = Math.max(seg || 8, Math.min(22, Math.round((seg || 8) * 2)));
-    return Object.assign({ k: 'cyl', r: r, r2: (o && o.r2 !== undefined) ? o.r2 : r, h: h, seg: segBoost, x: x, y: y, z: z, color: color, hh: h / 2 }, o || {});
+    return Object.assign({ k: 'cyl', r: r, r2: (o && o.r2 !== undefined) ? o.r2 : r, h: h, seg: seg, x: x, y: y, z: z, color: color, hh: h / 2 }, o || {});
   }
   /* эллипсоид */
   function sph(rx, ry, rz, seg, rings, x, y, z, color, o) {
-    const segBoost = Math.max(seg || 8, Math.min(20, Math.round((seg || 8) * 1.7)));
-    const ringsBoost = Math.max(rings || 3, Math.min(10, Math.round((rings || 3) * 1.7)));
-    return Object.assign({ k: 'sph', rx: rx, ry: ry, rz: rz, seg: segBoost, rings: ringsBoost, x: x, y: y, z: z, color: color, hh: ry }, o || {});
+    return Object.assign({ k: 'sph', rx: rx, ry: ry, rz: rz, seg: seg, rings: rings, x: x, y: y, z: z, color: color, hh: ry }, o || {});
   }
 
   const TAU2 = Math.PI * 2;
@@ -3699,8 +3695,8 @@ const M3 = (function () {
     }
 
     if (p.k === 'cyl') {
-      const seg = Math.max(5, lod >= 2 ? Math.min(p.seg || 8, 9)
-        : (lod ? Math.min(p.seg || 8, 13) : (p.seg || 8)));
+      const seg = Math.max(5, lod >= 2 ? Math.min(p.seg || 8, 6)
+        : (lod ? Math.min(p.seg || 8, 7) : (p.seg || 8)));
       const hh = p.h * 0.5, r2 = (p.r2 === undefined) ? p.r : p.r2;
       const top = [], bot = [];
       for (let i = 0; i < seg; i++) {
@@ -3708,34 +3704,22 @@ const M3 = (function () {
         top.push([p.x + Math.cos(a) * r2, p.y + hh, p.z + Math.sin(a) * r2]);
         bot.push([p.x + Math.cos(a) * p.r, p.y - hh, p.z + Math.sin(a) * p.r]);
       }
-      // вращение вокруг центра (напр. ствол вдоль +z вместо вертикали)
-      const crx = p.rx ? Math.cos(p.rx) : 1, srx = p.rx ? Math.sin(p.rx) : 0;
-      if (srx) {
-        for (let i = 0; i < top.length; i++) {
-          const t1 = top[i], b1 = bot[i];
-          let dy = t1[1] - p.y, dz = t1[2] - p.z;
-          t1[1] = p.y + dy * crx - dz * srx; t1[2] = p.z + dy * srx + dz * crx;
-          dy = b1[1] - p.y; dz = b1[2] - p.z;
-          b1[1] = p.y + dy * crx - dz * srx; b1[2] = p.z + dy * srx + dz * crx;
-        }
-      }
-      if (r2 > 0.001) out.push({ v: top, n: [0, crx, srx] });
-      out.push({ v: bot.slice().reverse(), n: [0, -crx, -srx] });
+      if (r2 > 0.001) out.push({ v: top, n: [0, 1, 0] });
+      out.push({ v: bot.slice().reverse(), n: [0, -1, 0] });
       const slope = (p.r - r2) / Math.max(1, p.h);
       for (let i = 0; i < seg; i++) {
         const j = (i + 1) % seg;
         const a = ((i + 0.5) / seg) * TAU2;
         const nx = Math.cos(a), nz = Math.sin(a);
         const nl = Math.hypot(nx, slope, nz) || 1;
-        const ny0 = slope / nl, nz0 = nz / nl;
-        out.push({ v: [top[i], top[j], bot[j], bot[i]], n: [nx / nl, ny0 * crx - nz0 * srx, ny0 * srx + nz0 * crx] });
+        out.push({ v: [top[i], top[j], bot[j], bot[i]], n: [nx / nl, slope / nl, nz / nl] });
       }
       return out;
     }
 
     // эллипсоид
-    const seg = Math.max(4, lod >= 2 ? Math.min(p.seg, 9) : (lod ? Math.min(p.seg, 13) : p.seg));
-    const rings = Math.max(2, lod >= 2 ? Math.min(p.rings, 4) : (lod ? Math.min(p.rings, 6) : p.rings));
+    const seg = Math.max(4, lod >= 2 ? Math.min(p.seg, 5) : (lod ? Math.min(p.seg, 6) : p.seg));
+    const rings = Math.max(2, lod >= 2 ? Math.min(p.rings, 2) : (lod ? Math.min(p.rings, 2) : p.rings));
     const grid = [];
     for (let i = 0; i <= rings; i++) {
       const phi = -Math.PI / 2 + (i / rings) * Math.PI;
@@ -3771,23 +3755,15 @@ const M3 = (function () {
         v.push([p.x + (i & 1 ? hw : -hw), p.y + (i & 2 ? hh : -hh), p.z + (i & 4 ? hd : -hd)]);
       }
     } else if (p.k === 'cyl') {
-      const seg = Math.min(18, Math.max(10, p.seg || 8)), hh = p.h * 0.5;
+      const seg = Math.min(14, Math.max(8, p.seg || 8)), hh = p.h * 0.5;
       const r2 = (p.r2 === undefined) ? p.r : p.r2;
       for (let i = 0; i < seg; i++) {
         const a = (i / seg) * TAU2;
         v.push([p.x + Math.cos(a) * r2, p.y + hh, p.z + Math.sin(a) * r2]);
         v.push([p.x + Math.cos(a) * p.r, p.y - hh, p.z + Math.sin(a) * p.r]);
       }
-      if (p.rx) {
-        const crx = Math.cos(p.rx), srx = Math.sin(p.rx);
-        for (let i = 0; i < v.length; i++) {
-          const dy = v[i][1] - p.y, dz = v[i][2] - p.z;
-          v[i][1] = p.y + dy * crx - dz * srx;
-          v[i][2] = p.z + dy * srx + dz * crx;
-        }
-      }
     } else {
-      const seg = Math.min(16, p.seg), rings = Math.min(7, Math.max(3, p.rings));
+      const seg = Math.min(12, p.seg), rings = Math.max(3, p.rings);
       for (let i = 0; i <= rings; i++) {
         const phi = -Math.PI / 2 + (i / rings) * Math.PI;
         const cp = Math.cos(phi), sp = Math.sin(phi);
@@ -3898,7 +3874,7 @@ const M3 = (function () {
 
     for (let i = 0; i < parts.length; i++) {
       const part = parts[i];
-      if (lod >= 2 && part.det) continue; // на средней дистанции детали не режем
+      if (lod && part.det) continue;
       const g = (part.g && grp) ? grp[part.g] : null;
       let gcy = 1, gsy = 0, gcp = 1, gsp = 0, gcr = 1, gsr = 0, gpx = 0, gpy = 0, gpz = 0;
       if (g) {
@@ -3934,7 +3910,7 @@ const M3 = (function () {
         if (sy2 > maxY) maxY = sy2;
       }
       const size = (maxX - minX) + (maxY - minY);
-      if (lod && size < (lod >= 2 ? 20 : 9) * s) { nHull = hStart; continue; }
+      if (lod && size < (lod >= 2 ? 22 : 12) * s) { nHull = hStart; continue; }
 
       // --- видимые грани ---
       const fs = facesOf(part, lod);
@@ -3950,7 +3926,7 @@ const M3 = (function () {
         }
         const wnx = nx * cy + nz * sy, wnz = -nx * sy + nz * cy;
         const rny = ny * cp - wnz * sp, rnz = ny * sp + wnz * cp;
-        if (rnz <= 0.004) continue; // срезаем торцевые полоски у силуэта — они мерцают при вращении
+        if (rnz <= 0.0001) continue;
 
         const fOff = nPts;
         const vs = face.v;
@@ -3985,14 +3961,14 @@ const M3 = (function () {
       let ph = SCR.partHull[i];
       if (!ph) ph = SCR.partHull[i] = { hOff: 0, hLen: 0, big: false };
       ph.hOff = hOff; ph.hLen = nHull - hOff;
-      ph.big = !part.ns && (size > (lod >= 2 ? 24 : (lod ? 15 : 7)) * s);
+      ph.big = !part.ns && (size > (lod >= 2 ? 28 : (lod ? 22 : 7)) * s);
     }
 
     // сортировка граней по глубине (пузырьковая сортировка индексов — стабильна и без мусора)
     const idx = SCR.idx;
     idx.length = nItems;
     for (let i = 0; i < nItems; i++) idx[i] = i;
-    idx.sort(function (a, b) { return items[a].z - items[b].z || a - b; }); // тай-брейкер: стабильная отрисовка на равных глубинах
+    idx.sort(function (a, b) { return items[a].z - items[b].z; });
 
     ctx.lineJoin = 'round';
     ctx.strokeStyle = flash ? '#ffffff' : DARK;
@@ -4169,10 +4145,8 @@ const MODELS3D = (function () {
     const x = m.armX, y = m.armY - m.armH * 0.5 + 2, z0 = 3;
     const L = o.len || 26, R = o.r || 3.6;
     g.push(B(o.w || 7, o.h || 8, L * 0.55, x, y + 1, z0 + L * 0.28, o.color || pal.gun));
-    g.push(C(R, L, 8, x, y + 2, z0 + L * 0.55 + R, o.barrel || '#3a3448', { r2: R * 0.8, rx: Math.PI / 2 })); // ствол вдоль +z — по прицелу
+    g.push(C(R, L, 8, x, y + 2, z0 + L * 0.55 + R, o.barrel || '#3a3448', { r2: R * 0.8 }));
     g.push(B(9, 7, 8, x, y - 3, z0 + L * 0.22, o.accent || pal.gunAccent));
-    g.push(B(2.2, 3.4, 3, x, y + 2 + R + 1.2, z0 + L * 0.55 + R + L * 0.42, '#2a2333')); // мушка у конца ствола
-    if (o.pump) g.push(B((o.w || 7) * 0.85, 4.5, L * 0.24, x, y + 2 - R - 2.4, z0 + L * 0.34, o.pump)); // цевьё/помпа под стволом
     g.push(B(6, 9, 6, x, y - 6, z0 + 1, '#2a2333'));
     g.push(B(4, 3, 4, x, y + 5.5, z0 + L * 0.55, '#d8dee9'));
     for (let i = 0; i < g.length; i++) g[i].g = 'armR';
@@ -4194,7 +4168,7 @@ const MODELS3D = (function () {
     h.push(S(m.headRx * 0.8, 8, m.headRz * 0.65, 8, 4, 0, m.headY - m.headRy * 0.55, m.faceZ - 1, pal.hair, { ns: true }));
     // нос
     h.push(S(3.4, 3, 3.6, 6, 4, 0, m.headY + 0.5, m.faceZ + 3, pal.skin, { ns: true }));
-    const g = gun(m, pal, { len: 30, w: 8, h: 9, barrel: '#4c4459', pump: '#9a6a34' });
+    const g = gun(m, pal, { len: 30, w: 8, h: 9, barrel: '#4c4459' });
     return { parts: p.concat(h, g.parts), head: m.pivot, arm: g.pivot };
   }
 
@@ -4206,9 +4180,6 @@ const MODELS3D = (function () {
     p.push(B(13, 13, 3, -6, m.torsoY + 5, 18, '#eef4ff'));                            // отвороты
     p.push(B(13, 13, 3, 6, m.torsoY + 5, 18, '#eef4ff'));
     p.push(B(8, 6, 3, 0, m.torsoY + 6, 19, pal.accent, { ns: true }));                // бейдж
-    p.push(B(17, 21, 7, 0, m.torsoY + 3, -19, '#8c96a6'));                            // рюкзак-батарея
-    p.push(C(4, 7, 8, 0, m.torsoY + 15, -19, pal.accent));                            // батарея сверху
-    p.push(B(10, 3, 2, 0, m.torsoY + 6, -23, pal.accent, { ns: true }));
     p.push(C(6, 10, 7, -m.armX - 2, m.armY - m.armH * 0.5 + 4, 6, '#cfe8ff', { ns: true })); // колба
     p.push(C(4.6, 5, 7, -m.armX - 2, m.armY - m.armH * 0.5 + 1.5, 6, pal.accent, { ns: true }));
     const h = head(m, pal, { eyeX: 6.2 });
@@ -4258,7 +4229,6 @@ const MODELS3D = (function () {
     const b = base(pal, { tR: 21, tH: 32, legR: 9, legX: 12, legH: 25, armR: 8.5, armX: 25, body: pal.skin, shoulder: pal.skin, arm: pal.skin, hipsColor: pal.legs, hips: true });
     const m = b.m, p = b.p;
     p.push(C(21.5, 13, 12, 0, m.hipY + 2, 0, pal.legs, { r2: 21 }));                   // шорты
-    p.push(C(21.8, 4.5, 14, 0, m.hipY + 8, 0, '#c9a227'));                              // золотой пояс
     p.push(S(15, 11, 11, 10, 5, -8, m.torsoY + 8, 9, pal.skin, { ns: true }));         // грудь
     p.push(S(15, 11, 11, 10, 5, 8, m.torsoY + 8, 9, pal.skin, { ns: true }));
     p.push(S(6, 4, 5, 7, 3, -5, m.torsoY - 4, 12, pal.skin, { ns: true }));            // пресс
@@ -4320,8 +4290,6 @@ const MODELS3D = (function () {
     p.push(B(9, 8, 3, -10, m.torsoY + 7, 16, pal.accent, { ns: true }));               // значок
     p.push(C(19, 4, 12, 0, m.hipY + 3, 0, '#3a2a1a'));                                 // ремень
     p.push(B(10, 7, 3, 0, m.hipY + 3, 18, '#c9a227', { ns: true }));
-    p.push(B(11, 3.4, 11, -m.armX, m.armY + m.armH * 0.5 + 1, 0, pal.accent, { ns: true })); // погоны
-    p.push(B(11, 3.4, 11, m.armX, m.armY + m.armH * 0.5 + 1, 0, pal.accent, { ns: true }));
     const h = head(m, pal, { eyeX: 6.4, mouthColor: '#b05a5a' });
     hairMass(m, pal.hair, { k: 1.05 }).forEach(function (x) { h.push(x); });
     h.push(S(7, 9, 7, 8, 4, 0, m.headY + 3, -m.headRz - 3, pal.hair, { ns: true }));   // хвостик
@@ -6580,16 +6548,13 @@ class Game {
           ctx.fill();
           ctx.globalAlpha = it.alpha;
         }
-        // LOD: свой боец и ближние боты — полная детализация,
-        // средние — средняя, дальние (на экране мелкие) — упрощённая
+        // LOD: свой боец — в полной детализации, ближние боты — средняя,
+        // дальние (на экране мелкие) — упрощённая
         const bx = it.brawler;
         let blod = 1;
         if (bx.team === 0) blod = 0;
-        else if (this.player && this.player.alive) {
-          const bd = dist(bx.x, bx.y, this.player.x, this.player.y);
-          if (bd <= 270) blod = 0;
-          else if (bd > 560) blod = 2;
-        }
+        else if (this.player && this.player.alive
+          && dist(bx.x, bx.y, this.player.x, this.player.y) > 380) blod = 2;
         bx.drawAt(ctx, bx.x, bx.y - jh, 1, this.time, true, blod);
         ctx.restore();
       } else if (it.bullet) it.bullet.draw(ctx);
